@@ -38,6 +38,8 @@ class Menu {
   std::string sel;
   // a mod can ask for just one of its pages in a small window of its own instead of the whole menu
   bool popup = false;
+  // the menu was closed: forget the small window, or the next request for the same one would read as "already open"
+  void forgetPopup() { popup = false; popupMod.clear(); popupPage.clear(); }
   std::string popupMod, popupPage;
 
   static const char* keyName(int vk, char* buf, size_t n);

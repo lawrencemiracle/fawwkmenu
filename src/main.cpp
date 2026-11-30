@@ -1,5 +1,5 @@
 // main.cpp
-// fawwk menu, made by fawwktrustdigital.
+// fawwk menu, made by fawwktrustdigital (MIT licence).
 // the plugin shell: finds the game's d3d9 device, draws the menu on top of the
 // frame, listens for the menu key and owns the files on disk.
 //
@@ -575,7 +575,7 @@ void setOpen(bool v) {
   } else {
     g_graceUntil = GetTickCount64() + 400;
     g_menu->listen.active = false;
-    g_menu->popup = false;
+    g_menu->forgetPopup();
     if (g_store->autosave) g_store->flush(true);
   }
 }
@@ -893,6 +893,7 @@ void onFrame(IDirect3DDevice9* dev, bool inScene) {
     if (gameMenu) {
       g_store->showRequest.clear();  // asked for while the game's menu was up, it would pop up later out of nowhere
     } else if (!g_open) {
+      g_menu->forgetPopup();
       g_menu->popup = g_store->showRequest.find('\n') != std::string::npos;  // known before the first frame, so no backdrop flashes
       setOpen(true);
     }

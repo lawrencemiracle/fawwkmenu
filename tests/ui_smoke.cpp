@@ -15,6 +15,8 @@
 
 static std::map<std::string, std::string> disk;
 
+static int closes = 0;
+
 int main() {
   fw::Files files;
   files.read = [](const std::string& p, std::string& out) {
@@ -69,7 +71,7 @@ int main() {
   env.store = &store;
   env.scale = [&] { return scale; };
   env.inlineDesc = [] { return false; };
-  env.close = [] {};
+  env.close = [] { closes++; };
   env.now = [&] { return clock; };
   env.alpha = [&] { return 1.f; };
   Menu menu(env);
@@ -121,7 +123,21 @@ int main() {
     frames++;
   }
   if (!menu.popup) { std::printf("popup did not open\n"); return 1; }
-  menu.popup = false;
+  // the hotkey pressed again closes it
+  closes = 0;
+  store.showRequest = std::string(demo::ID) + "\nAdvanced";
+  clock += 0.016; ImGui::NewFrame(); menu.draw(); ImGui::Render(); frames++;
+  if (closes != 1) { std::printf("popup did not close on the second request\n"); return 1; }
+  // what the plugin does on close, then the hotkey again: it must open, not close at once
+  menu.forgetPopup();
+  for (int round = 0; round < 3; round++) {
+    closes = 0;
+    menu.popup = true;  // the plugin sets this before the first frame
+    store.showRequest = std::string(demo::ID) + "\nAdvanced";
+    clock += 0.016; ImGui::NewFrame(); menu.draw(); ImGui::Render(); frames++;
+    if (closes != 0 || !menu.popup) { std::printf("popup did not reopen (round %d)\n", round); return 1; }
+    menu.forgetPopup();
+  }
   // search path
   menu.sel = demo::ID;
   io.AddInputCharactersUTF8("pow");
