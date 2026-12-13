@@ -117,6 +117,17 @@ T.open(true)
 step(1)
 check('open flag visible', fawwk.isOpen() == true)
 check('pressed ignored while open', cfg:pressed('hotkey') == false)
+-- a small window leaves the keyboard to the game: the hotkey must work there, so it can close the window again
+_G.wasKeyPressed = function(vk) return vk == 0x4E end
+T.open(true, true)
+step(1)
+check('small window counts as open', fawwk.isOpen() == true and fawwk.isPopup() == true)
+check('pressed works in a small window', cfg:pressed('hotkey') == true)
+T.open(true)
+step(1)
+check('full menu is not a small window', fawwk.isPopup() == false)
+check('pressed still ignored in the full menu', cfg:pressed('hotkey') == false)
+_G.wasKeyPressed = nil
 local toggled
 fawwk.onToggle(function(o) toggled = o end)
 T.open(false)

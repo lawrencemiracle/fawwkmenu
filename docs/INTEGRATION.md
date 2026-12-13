@@ -139,11 +139,11 @@ cfg:onReady(function() ... end)               -- the first time the menu connect
 
 Your callbacks run on your own script's thread. Nothing of yours runs inside the menu, so even if your callback has a bug, it cannot bring the menu down.
 
-For hotkeys, use `cfg:pressed('hotkey')` and `cfg:down('hotkey')`. They return false while the menu is open, so when a player is typing in a text box your mod does not fire by mistake.
+For hotkeys, use `cfg:pressed('hotkey')` and `cfg:down('hotkey')`. They return false while the full menu is open, so when a player is typing in a text box your mod does not fire by mistake. A small window (`cfg:popup`) leaves the keyboard to the game, so they keep working there. That is how your hotkey can close the small window it opened: press it again and it closes. (Your own `wasKeyPressed` checks behave the same way.)
 
 Two more small ones:
 
-- `fawwk.isOpen()` tells you if the menu is open. `fawwk.onToggle(function(open) end)` tells you the moment it opens or closes.
+- `fawwk.isOpen()` tells you if the menu is open (small windows count), `fawwk.isPopup()` if it is showing as a small window. `fawwk.onToggle(function(open) end)` tells you the moment it opens or closes.
 - `cfg:open()` opens the menu straight on your mod's page. Good for a "settings" key or a chat command.
 
 ---
@@ -208,7 +208,7 @@ void everyFrame() {
 
 `{.step = 0.1}` is C++20 syntax. If you are on C++17, make an `fawwk::Opts o; o.step = 0.1;` and pass `o`.
 
-What you can call: `toggle`, `slider`, `meter` (fill it with `set(id, value)`), `integer`, `combo` (the variable is 0-based), `color` (`0xAARRGGBB`), `key`, `text`, `button`, `header`, `separator`, `note`, plus `page()`, `group()`, `version()`, `author()` and `description()`. The extras live in `fawwk::Opts` and match the Lua ones. `fawwk::Mod::menuOpen()` tells you whether the menu is showing, and `show()` opens it on your page. There is a full example in `examples/example_mod.cpp`.
+What you can call: `toggle`, `slider`, `meter` (fill it with `set(id, value)`), `integer`, `combo` (the variable is 0-based), `color` (`0xAARRGGBB`), `key`, `text`, `button`, `header`, `separator`, `note`, plus `page()`, `group()`, `version()`, `author()` and `description()`. The extras live in `fawwk::Opts` and match the Lua ones. `fawwk::Mod::menuOpen()` tells you whether the menu is showing (`menuIsPopup()` whether that is a small window, where the keyboard still reaches you), and `show()` opens it on your page. There is a full example in `examples/example_mod.cpp`.
 
 ---
 

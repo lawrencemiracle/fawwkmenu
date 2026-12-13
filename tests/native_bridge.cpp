@@ -108,7 +108,11 @@ static int t_unsaved(lua_State* L) {
   return retb(L, m && store->unsaved(*m));
 }
 static int t_autosave(lua_State* L) { store->autosave = lua_toboolean(L, 1) != 0; return 0; }
-static int t_open(lua_State* L) { store->open = lua_toboolean(L, 1) != 0; return 0; }
+static int t_open(lua_State* L) {
+  store->open = lua_toboolean(L, 1) != 0;
+  store->popup = lua_toboolean(L, 2) != 0;  // second argument: shown as a small window
+  return 0;
+}
 static int t_flush(lua_State*) { store->flush(true); return 0; }
 static int t_tick(lua_State*) { store->tick(); return 0; }
 static int t_restart(lua_State*) { boot(); return 0; }

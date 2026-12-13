@@ -91,6 +91,7 @@ class Store {
   std::string apiSave(const std::string& id);
   std::string apiShow(const std::string& id);
 
+  bool popup = false;  // the menu is showing as a small window, keys still reach the game
   bool open = false;
   bool autosave = true;
   double saveDelay = 0.8;

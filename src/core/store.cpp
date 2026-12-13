@@ -444,7 +444,7 @@ std::string Store::apiPoll(const std::string& id, const std::string& lastStr) {
   long last = std::atol(lastStr.c_str());
   m->lastPoll = now();
   bool resync = last < m->droppedSeq || last > m->seq;
-  std::string out = epoch + "," + (open ? "1" : "0") + "," + std::to_string(m->seq) + "," + (resync ? "1" : "0") + "," + language;
+  std::string out = epoch + "," + (open ? (popup ? "2" : "1") : "0") + "," + std::to_string(m->seq) + "," + (resync ? "1" : "0") + "," + language;
   if (!resync) {
     for (auto& e : m->ring) {
       if (e.seq > last) out += "\n" + std::to_string(e.seq) + "|" + std::string(1, e.kind) + "|" + e.id + "|" + enc(e.val);

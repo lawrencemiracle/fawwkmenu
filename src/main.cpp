@@ -450,6 +450,7 @@ LRESULT CALLBACK hkWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
         case WM_MBUTTONDOWN: case WM_MBUTTONUP: case WM_MBUTTONDBLCLK:
         case WM_XBUTTONDOWN: case WM_XBUTTONUP: case WM_XBUTTONDBLCLK:
         case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL:
+          return 0;
         case WM_KEYDOWN: case WM_KEYUP: case WM_CHAR:
           if (g_menu && g_menu->popup && !g_menu->textActive) break;  // a small window only takes the keyboard while typing
           return 0;
@@ -904,6 +905,7 @@ void onFrame(IDirect3DDevice9* dev, bool inScene) {
     if (t < g_graceUntil && keyDown(VK_ESCAPE)) g_graceUntil = t + 250;  // until the key is let go
     bool block = g_open && cfgBool("blockinput", true);
     bool smallWindow = g_open && g_menu->popup && !g_menu->textActive;  // keys stay with the game, so the hotkey that opened it can close it
+    g_store->popup = g_open && g_menu->popup;
     g_hideInput = block || t < g_graceUntil;
     g_hideKeys = (block && !smallWindow) || t < g_graceUntil;
   }

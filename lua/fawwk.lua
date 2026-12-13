@@ -607,18 +607,19 @@ function Mod:popup(page) hcall('fawwk_show', self.id .. '\n' .. (page or '')) en
 
 function Mod:save() hcall('fawwk_save', self.id) end
 
--- hotkey helpers. ignored while the menu is open so typing doesn't trigger stuff
+-- hotkey helpers. ignored while the full menu is open so typing doesn't trigger stuff.
+-- a small window leaves the keyboard to the game, so they keep working there (that is how a hotkey closes it again)
 function Mod:pressed(id)
   local vk = self.values[id]
   local f = rawget(_G, 'wasKeyPressed')
-  if not vk or vk == 0 or host.open or not f then return false end
+  if not vk or vk == 0 or (host.open and not host.popup) or not f then return false end
   return f(vk)
 end
 
 function Mod:down(id)
   local vk = self.values[id]
   local f = rawget(_G, 'isKeyDown')
-  if not vk or vk == 0 or host.open or not f then return false end
+  if not vk or vk == 0 or (host.open and not host.popup) or not f then return false end
   return f(vk)
 end
 
@@ -691,7 +692,8 @@ function Mod:_tick()
   if not open then return end
   if lang and lang ~= '' then host.lang = lang end
   local wasOpen = host.open
-  host.open = (open == '1')
+  host.open = (open ~= '0')
+  host.popup = (open == '2')  -- a small window: keys still go to the game, so hotkeys keep working
   if wasOpen ~= host.open then
     for _, fn in ipairs(toggleHandlers) do safely(fn, host.open) end
   end
@@ -777,6 +779,7 @@ function M._startThread()
 end
 
 function M.isOpen() return host.open end
+function M.isPopup() return host.open and host.popup == true end
 
 -- the language the player picked in the menu: 'en', 'pt', 'es', 'ru'. use it for your own messages
 function M.language() return host.lang end

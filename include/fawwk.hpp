@@ -156,6 +156,7 @@ struct Api {
   F2 poll = nullptr;
   F3 set = nullptr;
   bool open = false;  // is the menu on screen right now
+  bool popup = false; // ...as a small window, the keyboard still goes to the game
   std::string lang = "en";  // language picked in the menu
 
   bool ready() const { return hello && reg && poll; }
@@ -369,6 +370,7 @@ class Mod {
     if (std::sscanf(ls[0].c_str(), "%*[^,],%d,%ld,%d", &open, &head, &resync) != 3) return;
     (void)epoch;
     api.open = open != 0;
+    api.popup = open == 2;
     {
       size_t c = 0;  // the language is the fifth field of the header: epoch,open,seq,resync,lang
       for (int n = 0; n < 4 && c != std::string::npos; n++) c = ls[0].find(',', n == 0 ? 0 : c + 1);
@@ -409,6 +411,9 @@ class Mod {
 
   bool online() const { return online_; }
   static bool menuOpen() { return detail::Api::get().open; }
+  // true when it is showing as a small window. your own hotkeys still reach you then, so ignore keys
+  // while menuOpen() && !menuIsPopup()
+  static bool menuIsPopup() { return detail::Api::get().open && detail::Api::get().popup; }
   void show() { auto& a = detail::Api::get(); if (a.show) a.show(id_.c_str()); }
   // one page in a small window of its own, not the whole menu
   void popup(const std::string& page) { auto& a = detail::Api::get(); if (a.show) a.show((id_ + "\n" + page).c_str()); }
